@@ -21,9 +21,9 @@ shapes and short sentence patterns; it has not learned meaning.
 | file | what it is |
 |---|---|
 | `train.py` | the model, the hand-written gradients, Adam, checkpointing, sampling, and the self-training loop |
-| `export_web.py` | turns a checkpoint into `web/model.bin` + `web/model.json` |
-| `web/engine.js` | the same forward pass in plain JavaScript, for the browser |
-| `web/index.html` | the chat page (RTL Arabic, mobile first) |
+| `export_web.py` | turns a checkpoint into `docs/model.bin` + `docs/model.json` |
+| `docs/engine.js` | the same forward pass in plain JavaScript, for the browser |
+| `docs/index.html` | the chat page (RTL Arabic, mobile first) |
 | `samples.txt` | output at step 0 / 350 / 1010 / 1670 |
 | `loss_curve.png` | the training loss |
 | `loop_log.md` | the self-training loop, round by round |
@@ -67,8 +67,8 @@ what helps.
 ## Run the chat
 
 ```bash
-python3 export_web.py --ckpt ckpt_01670.npz     # writes web/model.bin + model.json
-cd web && python3 -m http.server 8000           # then open http://localhost:8000
+python3 export_web.py --ckpt ckpt_01670.npz     # writes docs/model.bin + model.json
+cd docs && python3 -m http.server 8000           # then open http://localhost:8000
 ```
 
 The page needs to be served over http (the browser will not `fetch` the weights

@@ -24,7 +24,7 @@ ORDER_LAYER = ["Wqkv", "bqkv", "Wp", "bp", "W1", "b1", "W2", "b2",
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--ckpt", required=True)
-    ap.add_argument("--outdir", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "web"))
+    ap.add_argument("--outdir", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "docs"))
     args = ap.parse_args()
 
     p, z, cfg = T.load_ckpt(args.ckpt)

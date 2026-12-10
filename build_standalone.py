@@ -13,7 +13,7 @@ import json
 import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-WEB = os.path.join(HERE, "web")
+WEB = os.path.join(HERE, "docs")
 
 with open(os.path.join(WEB, "model.bin"), "rb") as f:
     b64 = base64.b64encode(f.read()).decode("ascii")
