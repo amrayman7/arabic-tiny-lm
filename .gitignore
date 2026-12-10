@@ -1,0 +1,7 @@
+# training artifacts (large, regenerable)
+ckpt_*.npz
+ara_sentences.tsv
+ara_sentences.tsv.bz2
+__pycache__/
+_preview.html
+_auto.html

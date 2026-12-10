@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fbf6ee">
+<title>موديل عمرو الصغير</title>
+<style>
+  :root {
+    --cream: #fbf6ee;
+    --card: #ffffff;
+    --ink: #2f2a24;
+    --muted: #8a7f70;
+    --accent: #c96f3c;
+    --accent-soft: #f3e2d3;
+    --line: #ece1d2;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: var(--cream);
+    color: var(--ink);
+    font-family: "SF Arabic", "Geeza Pro", "Segoe UI", "Noto Naskh Arabic", "Tahoma", system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.75;
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+  }
+  header {
+    padding: 10px 16px 12px;
+    background: linear-gradient(180deg, #fdf9f3 0%, var(--cream) 100%);
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: none;
+  }
+  .avatar {
+    width: 40px; height: 40px; border-radius: 14px;
+    background: radial-gradient(circle at 30% 25%, #e5a077, var(--accent));
+    display: grid; place-items: center;
+    color: #fff; font-size: 19px; font-weight: 700;
+    flex: none;
+    box-shadow: 0 2px 8px rgba(201, 111, 60, .28);
+  }
+  .head-text { min-width: 0; flex: 1; }
+  .head-text h1 { margin: 0; font-size: 15.5px; font-weight: 700; letter-spacing: 0; }
+  .head-text p {
+    margin: 1px 0 0; font-size: 11.5px; color: var(--muted); line-height: 1.5;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .ghost {
+    border: 1px solid var(--line); background: #fff; color: var(--muted);
+    border-radius: 12px; padding: 7px 11px; font-size: 12.5px; font-family: inherit;
+    cursor: pointer; flex: none;
+  }
+  .ghost:active { background: var(--accent-soft); }
+
+  #scroller {
+    flex: 1; overflow-y: auto; padding: 14px 14px 6px;
+    scroll-behavior: smooth; overscroll-behavior: contain;
+  }
+  .note {
+    margin: 0 0 14px; padding: 10px 12px; border-radius: 14px;
+    background: var(--accent-soft); color: #6d4a33; font-size: 12.5px; line-height: 1.6;
+  }
+  .row { display: flex; margin-bottom: 10px; }
+  .row.me { justify-content: flex-start; flex-direction: column; align-items: flex-start; }
+  .row.bot { justify-content: flex-end; flex-direction: column; align-items: flex-end; }
+  .bubble {
+    max-width: 84%; padding: 9px 13px; border-radius: 18px;
+    white-space: pre-wrap; word-wrap: break-word; overflow-wrap: anywhere;
+    font-size: 15.5px;
+  }
+  .me .bubble {
+    background: var(--accent); color: #fff; border-bottom-right-radius: 6px;
+    box-shadow: 0 2px 10px rgba(201, 111, 60, .22);
+  }
+  .bot .bubble {
+    background: var(--card); color: var(--ink); border-bottom-left-radius: 6px;
+    border: 1px solid var(--line);
+  }
+  .bot .bubble.empty { color: var(--muted); font-style: normal; }
+  .meta-line {
+    display: flex; gap: 8px; align-items: center; justify-content: flex-end;
+    margin: 4px 4px 0; font-size: 11px; color: var(--muted);
+  }
+  .copy {
+    border: 0; background: none; color: var(--muted); font-size: 11px;
+    font-family: inherit; padding: 2px 4px; cursor: pointer; border-radius: 6px;
+  }
+  .copy:active { background: var(--accent-soft); }
+  .dots { display: inline-flex; gap: 4px; align-items: center; height: 18px; }
+  .dots i {
+    width: 6px; height: 6px; border-radius: 50%; background: var(--accent);
+    opacity: .35; animation: blink 1.1s infinite;
+  }
+  .dots i:nth-child(2) { animation-delay: .18s; }
+  .dots i:nth-child(3) { animation-delay: .36s; }
+  @keyframes blink { 0%, 60%, 100% { opacity: .25; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-2px); } }
+
+  footer {
+    flex: none; padding: 8px 12px calc(10px + env(safe-area-inset-bottom));
+    background: #fff; border-top: 1px solid var(--line);
+    display: flex; gap: 8px; align-items: flex-end;
+  }
+  #box {
+    flex: 1; resize: none; border: 1px solid var(--line); border-radius: 16px;
+    padding: 10px 13px; font-family: inherit; font-size: 15.5px; line-height: 1.5;
+    background: var(--cream); color: var(--ink); max-height: 120px; min-height: 44px;
+    outline: none;
+  }
+  #box:focus { border-color: #ddbfa5; background: #fff; }
+  #send, #stop {
+    width: 44px; height: 44px; border-radius: 15px; border: 0; flex: none;
+    display: grid; place-items: center; cursor: pointer;
+    font-size: 18px; color: #fff; background: var(--accent);
+    box-shadow: 0 3px 10px rgba(201, 111, 60, .3);
+  }
+  #send:disabled { background: #e3d3c4; box-shadow: none; }
+  #stop { background: #6d4a33; display: none; }
+  .booting { color: var(--muted); font-size: 13px; text-align: center; padding: 24px 0; }
+</style>
+</head>
+<body>
+<header>
+  <div class="avatar">ع</div>
+  <div class="head-text">
+    <h1>موديل عمرو الصغير</h1>
+    <p id="sub">415,872 باراميتر · متدرب من الصفر على 66,647 جملة عربية</p>
+  </div>
+  <button class="ghost" id="newChat" title="محادثة جديدة">جديدة</button>
+</header>
+
+<div id="scroller">
+  <div class="note">
+    ده موديل صغير جداً اتدرب هنا من الصفر على جمل عربية بسيطة. بيكمّل كلام، مش بيفهم أوامر ولا بيعرف حقيقة.
+    لو الرد طلع مكسور، ده طبيعي في حجمه ده.
+  </div>
+  <div id="thread"></div>
+</div>
+
+<footer>
+  <textarea id="box" rows="1" placeholder="اكتب رسالة…" autocomplete="off"></textarea>
+  <button id="send" aria-label="إرسال">↑</button>
+  <button id="stop" aria-label="إيقاف">■</button>
+</footer>
+
+<script src="engine.js"></script>
+<script>
+(function () {
+  const STORE = 'amr-model-chat-v2';
+  const ARCHIVE = 'amr-model-chat-archive-v2';
+  const scroller = document.getElementById('scroller');
+  const thread = document.getElementById('thread');
+  const box = document.getElementById('box');
+  const sendBtn = document.getElementById('send');
+  const stopBtn = document.getElementById('stop');
+  const sub = document.getElementById('sub');
+
+  let busy = false, stopFlag = false, ready = false;
+  let history = load();
+
+  function load() {
+    try { return JSON.parse(localStorage.getItem(STORE)) || []; } catch (e) { return []; }
+  }
+  function save() {
+    try { localStorage.setItem(STORE, JSON.stringify(history)); } catch (e) {}
+  }
+
+  function addRow(who, text, opts) {
+    const row = document.createElement('div');
+    row.className = 'row ' + who;
+    const bubble = document.createElement('div');
+    bubble.className = 'bubble' + (opts && opts.empty ? ' empty' : '');
+    bubble.textContent = text;
+    row.appendChild(bubble);
+    thread.appendChild(row);
+    if (who === 'bot' && !(opts && opts.typing)) {
+      const meta = document.createElement('div');
+      meta.className = 'meta-line';
+      const copy = document.createElement('button');
+      copy.className = 'copy';
+      copy.textContent = 'نسخ';
+      copy.onclick = function () {
+        navigator.clipboard.writeText(bubble.textContent).then(function () {
+          copy.textContent = 'تم النسخ'; setTimeout(function () { copy.textContent = 'نسخ'; }, 1400);
+        });
+      };
+      meta.appendChild(copy);
+      row.appendChild(meta);
+    }
+    toBottom();
+    return { row: row, bubble: bubble };
+  }
+
+  function toBottom() { scroller.scrollTop = scroller.scrollHeight; }
+
+  function render() {
+    thread.innerHTML = '';
+    history.forEach(function (m) {
+      if (m.role === 'user') addRow('me', m.text);
+      else addRow('bot', m.text, { empty: !m.text || !m.text.trim() });
+    });
+    toBottom();
+  }
+
+  function setBusy(v) {
+    busy = v;
+    sendBtn.style.display = v ? 'none' : 'grid';
+    stopBtn.style.display = v ? 'grid' : 'none';
+    sendBtn.disabled = v;
+  }
+
+  function reply(prompt) {
+    // the model continues text; a newline before the prompt starts a fresh sentence
+    const seedText = '\n' + prompt;
+    const holder = addRow('bot', '', { typing: true });
+    const dots = document.createElement('span');
+    dots.className = 'dots';
+    dots.innerHTML = '<i></i><i></i><i></i>';
+    holder.bubble.appendChild(dots);
+    let shown = '';
+    let started = false;
+    stopFlag = false;
+
+    function step() {
+      if (stopFlag) { finish(); return; }
+      let ch = '';
+      try {
+        // condition on everything generated so far, not just the prompt
+        ch = ENGINE.generate(seedText + shown, 1, { temperature: 0.85, topK: 40 });
+      } catch (e) { finish(true); return; }
+      if (!started && ch.trim() !== '') { started = true; holder.bubble.textContent = ''; }
+      shown += ch;
+      if (started) holder.bubble.textContent = shown;
+      toBottom();
+      if (shown.length >= 220 || (shown.match(/\n/g) || []).length >= 2) { finish(); return; }
+      setTimeout(step, 12);
+    }
+    function finish(err) {
+      const clean = shown.trim();
+      holder.bubble.textContent = clean || (err ? 'حصلت مشكلة وأنا بطلع الرد.' : 'ما طلعش رد… جرّب تكتب تاني.');
+      if (!clean) holder.bubble.classList.add('empty');
+      history.push({ role: 'bot', text: clean });
+      save();
+      setBusy(false);
+      box.focus();
+      toBottom();
+    }
+    setTimeout(step, 60);
+  }
+
+  function send() {
+    if (busy || !ready) return;
+    const text = box.value.trim();
+    if (!text) return;
+    history.push({ role: 'user', text: text });
+    addRow('me', text);
+    save();
+    box.value = '';
+    box.style.height = 'auto';
+    setBusy(true);
+    reply(text);
+  }
+
+  sendBtn.onclick = send;
+  stopBtn.onclick = function () { stopFlag = true; };
+  box.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
+  });
+  box.addEventListener('input', function () {
+    box.style.height = 'auto';
+    box.style.height = Math.min(box.scrollHeight, 120) + 'px';
+  });
+  document.getElementById('newChat').onclick = function () {
+    if (busy) return;
+    if (history.length) {
+      try {
+        const old = JSON.parse(localStorage.getItem(ARCHIVE)) || [];
+        localStorage.setItem(ARCHIVE, JSON.stringify(old.concat([{ at: Date.now(), messages: history }])));
+      } catch (e) {}
+    }
+    history = [];
+    save();
+    render();
+    box.focus();
+  };
+
+  render();
+  ENGINE.load('').then(function (meta) {
+    ready = true;
+    const n = (meta.n_params || 0).toLocaleString('en-US');
+    sub.textContent = n + ' باراميتر · متدرب من الصفر على جمل عربية';
+  }).catch(function () {
+    const r = addRow('bot', 'ملف الموديل مش موجود جنب الصفحة. شغّل python3 -m http.server في مجلد web.', { empty: true });
+    toBottom();
+  });
+})();
+</script>
+</body>
+</html>
