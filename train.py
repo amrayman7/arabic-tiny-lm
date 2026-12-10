@@ -78,6 +78,14 @@ def load_tokens():
     return ids, itos
 
 
+def load_heldout():
+    """The fixed 2% of the original Tatoeba stream, never trained on."""
+    path = os.path.join(DATA, "heldout.bin")
+    if not os.path.exists(path):
+        return None
+    return np.fromfile(path, dtype=np.int32)
+
+
 # --------------------------------------------------------------------------------------
 # layers (forward + hand-written backward)
 # --------------------------------------------------------------------------------------
@@ -375,14 +383,14 @@ def restore_adam(p, z, lr):
 
 
 def train_steps(p, adam, cfg, ids, n_steps, B, lr_max, lr_min, warmup, rng,
-                log_path=None, tag="", log_every=10):
+                log_path=None, tag="", log_every=10, step0=0, total=None):
     T = cfg["T"]
     losses = []
     for i in range(1, n_steps + 1):
         x, y = get_batch(ids, rng, B, T)
         loss, grads = loss_and_grads(p, x, y, cfg)
         gn = clip_global_norm(grads, 1.0)
-        lr = lr_at(i, n_steps, lr_max, lr_min, warmup)
+        lr = lr_at(step0 + i, total or n_steps, lr_max, lr_min, warmup)
         adam.step(p, grads, lr)
         losses.append(float(loss))
         if log_path and (i % log_every == 0 or i == 1):
@@ -412,19 +420,39 @@ def train(args):
         print(f"fresh model: {n_params(cfg):,} parameters, vocab {cfg['V']}, "
               f"C={cfg['C']} L={cfg['L']} H={cfg['H']} block={cfg['T']}")
 
+    if args.dtype == "float32":
+        p = {k: v.astype(np.float32) for k, v in p.items()}
+        adam.m = {k: v.astype(np.float32) for k, v in adam.m.items()}
+        adam.v = {k: v.astype(np.float32) for k, v in adam.v.items()}
+        print("params cast to float32", flush=True)
+
     t0 = time.time()
     losses_path = os.path.join(HERE, "losses.jsonl")
+    val_path = os.path.join(HERE, "val_log.jsonl")
+    held = load_heldout()
+    if held is not None:
+        print(f"train tokens {ids.size:,}  held-out tokens {held.size:,}", flush=True)
+    best = [float("inf"), ""]
     done = start
     while done < args.steps and (time.time() - t0) < args.minutes * 60:
         chunk = min(args.chunk, args.steps - done)
         _, avg = train_steps(p, adam, cfg, ids, chunk, args.B, args.lr, args.lr * 0.05,
-                             max(20, args.steps // 40), rng, losses_path, tag="base",
-                             log_every=10)
+                             max(50, args.steps // 50), rng, losses_path, tag="base",
+                             log_every=10, step0=done, total=args.steps)
         done += chunk
-        save_ckpt(os.path.join(HERE, f"ckpt_{done:05d}.npz"), p, adam, done, cfg)
+        name = f"ckpt_{done:05d}.npz"
+        save_ckpt(os.path.join(HERE, name), p, adam, done, cfg)
         sps = (done - start) / max(1e-9, time.time() - t0)
-        print(f"step {done:5d}  loss(last10) {avg:.3f}  {sps:.2f} steps/s  "
-              f"{time.time() - t0:.0f}s", flush=True)
+        msg = (f"step {done:5d}  loss(last10) {avg:.3f}  {sps:.2f} steps/s  "
+               f"{time.time() - t0:.0f}s")
+        if held is not None:
+            vl = eval_loss(p, held, cfg, B=16, iters=8, seed=1234)
+            with open(val_path, "a") as f:
+                f.write(json.dumps({"step": done, "train": avg, "val": vl}) + "\n")
+            if vl < best[0]:
+                best = [vl, name]
+            msg += f"  held-out {vl:.4f}  (best {best[0]:.4f} {best[1]})"
+        print(msg, flush=True)
     print(f"stopped at step {done}; checkpoint saved. wall {time.time() - t0:.0f}s")
 
 
@@ -592,6 +620,7 @@ def main():
     a.add_argument("--seed", type=int, default=1337)
     a.add_argument("--chunk", type=int, default=400)
     a.add_argument("--fresh", action="store_true")
+    a.add_argument("--dtype", default="float64")
     a.set_defaults(fn=train)
 
     a = sub.add_parser("loop")

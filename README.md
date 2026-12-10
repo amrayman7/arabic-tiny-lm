@@ -9,7 +9,13 @@ checked against numerical differentiation (`python3 train.py gradcheck`).
 * **Architecture:** 2 Transformer blocks, 128 wide, 4 attention heads, 64-character context, tied input/output embeddings, GELU MLP (512), pre-LayerNorm
 * **Vocabulary:** 85 Arabic characters (letters, diacritics, punctuation, digits)
 * **Data:** 66,647 Arabic sentences from [Tatoeba](https://tatoeba.org) (CC BY 2.0 FR), ~1.6M characters
+* **Held-out loss:** 1.96 nats/character on the last 2% of that stream, which the model never trains on
 * **Trained on:** one CPU core, no GPU
+
+Trained from a random init on one CPU core: 2,439 steps, then continued for another
+1,200 steps at a lower learning rate (`val_log.jsonl` has the held-out loss every 100
+steps). Held-out loss went 2.03 -> 1.99 -> 1.96. The samples got cleaner, but it still
+breaks inside sentences; that is a capacity limit, not a data limit.
 
 It is a **text completer**, not an assistant. It continues Arabic text one
 character at a time. It does not follow instructions, answer questions, or know
